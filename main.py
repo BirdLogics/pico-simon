@@ -11,20 +11,23 @@ from machine import Pin
 
 # The pin numbers can be adjusted as needed
 BUTTONS = [
-    Pin(0, Pin.IN, Pin.PULL_UP),   # Red
-    Pin(28, Pin.IN, Pin.PULL_UP),  # Green
-    Pin(27, Pin.IN, Pin.PULL_UP),  # Blue
-    Pin(1, Pin.IN, Pin.PULL_UP),   # Yellow
+    Pin(16, Pin.IN, Pin.PULL_UP),  # Red
+    Pin(15, Pin.IN, Pin.PULL_UP),  # Green
+    Pin(11, Pin.IN, Pin.PULL_UP),  # Blue
+    Pin(20, Pin.IN, Pin.PULL_UP),  # Yellow
 ]
 
 # The number of leds/buttons can also be adjusted
 LEDS = [
-    Pin(14, Pin.OUT),  # Red
-    Pin(17, Pin.OUT),  # Green
-    Pin(16, Pin.OUT),  # Blue
-    Pin(15, Pin.OUT),  # Yellow
+    Pin(18, Pin.OUT),  # Red
+    Pin(13, Pin.OUT),  # Green
+    Pin(9, Pin.OUT),   # Blue
+    Pin(22, Pin.OUT),  # Yellow
 ]
 
+INITIAL_SPEED_MS = 1000
+MIN_SPEED_MS = 175
+SPEED_CHANGE_RATE = 60
 
 time.sleep_ms(100)  # Wait for USB to become ready
 
@@ -168,12 +171,14 @@ class Game:
         else:
             self.game_end()
 
-    def display_sequence(self, min_speed_ms: int = 100):
+    def display_sequence(self, min_speed_ms: int = MIN_SPEED_MS):
         """
         Displays the sequence with increasing speed.
         """
 
-        speed = max(min_speed_ms, 1500 - len(self.sequence) * 100)
+        speed = max(
+                min_speed_ms,
+                INITIAL_SPEED_MS - len(self.sequence) * SPEED_CHANGE_RATE)
         ms_on = speed // 2
         ms_off = speed // 2 + speed // 4
 
@@ -223,7 +228,7 @@ class Game:
         set_leds(LEDS, 0)
         time.sleep_ms(1000)
 
-        self.display_sequence(1000)
+        self.display_sequence(500)
         time.sleep_ms(1000)
 
         for _ in range(3):
