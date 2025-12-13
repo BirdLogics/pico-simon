@@ -240,7 +240,7 @@ class Game:
         """
 
         print("Game end")
-        print("Sequence:", self.sequence)
+        print("Score:", len(self.sequence))
 
         set_leds(LEDS, 1)
         time.sleep_ms(1500)
