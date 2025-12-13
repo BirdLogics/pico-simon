@@ -25,6 +25,8 @@ LEDS = [
     Pin(22, Pin.OUT),  # Yellow
 ]
 
+POWER_LED = Pin(25, Pin.OUT)
+
 INITIAL_SPEED_MS = 1000
 MIN_SPEED_MS = 175
 SPEED_CHANGE_RATE = 60
@@ -55,7 +57,7 @@ def wait_for_button(buttons: list[Pin], timeout_ms=None) -> int | None:
         ):
             return None
 
-        time.sleep_ms(1)  # Speeds up simulation
+        machine.idle()
 
 
 def wait_for_release(button: Pin, debounce_ms: int = 20):
@@ -69,7 +71,7 @@ def wait_for_release(button: Pin, debounce_ms: int = 20):
         if not button.value():
             timer = time.ticks_ms()
 
-        time.sleep_ms(1)  # Speeds up simulation
+    machine.idle()
 
 
 def set_leds(leds: list[Pin], value: bool):
@@ -78,6 +80,16 @@ def set_leds(leds: list[Pin], value: bool):
     """
     for led in leds:
         led.value(value)
+
+
+def power_off():
+    """
+    Goes into deep sleep. The power must be cycled to wake up.
+    The battery is still used a bit in deep sleep, so leave
+    light on to make sure it is turned off later.
+    """
+    POWER_LED.on()
+    machine.deepsleep()
 
 
 class GameState:
@@ -123,6 +135,8 @@ class Game:
 
         led = 0
 
+        sleep_counter = 0
+
         LEDS[led].on()
 
         button = None
@@ -133,6 +147,11 @@ class Game:
             led += 1
             if led >= len(LEDS):
                 led = 0
+
+            # Save the battery after 10 minutes
+            sleep_counter += 1
+            if sleep_counter > 3000:
+                power_off()
 
             LEDS[led].on()
 
@@ -177,8 +196,8 @@ class Game:
         """
 
         speed = max(
-                min_speed_ms,
-                INITIAL_SPEED_MS - len(self.sequence) * SPEED_CHANGE_RATE)
+            min_speed_ms, INITIAL_SPEED_MS - len(self.sequence) * SPEED_CHANGE_RATE
+        )
         ms_on = speed // 2
         ms_off = speed // 2 + speed // 4
 
