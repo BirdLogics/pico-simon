@@ -99,6 +99,7 @@ class GameState:
 
     Start = 1
     Game = 2
+    Game2 = 3
 
 
 class Game:
@@ -124,6 +125,8 @@ class Game:
                 self.start_state()
             elif self.state == GameState.Game:
                 self.game_state()
+            elif self.state == GameState.Game2:
+                self.game2_run()
             else:
                 raise NotImplementedError()
 
@@ -160,7 +163,10 @@ class Game:
         wait_for_release(BUTTONS[button])
         time.sleep_ms(1000)
 
-        self.start_game()
+        if button == 0:
+            self.game2()
+        else:
+            self.start_game()
 
     def start_game(self):
         """
@@ -189,6 +195,50 @@ class Game:
             time.sleep_ms(100)
         else:
             self.game_end()
+
+    def game2_run(self):
+        """
+        Run the 2nd Game.
+        """
+        delay_ms = 1000
+        while True:
+            led = random.randint(0,len(LEDS)-1)
+            LEDS[led].on()
+            button = wait_for_button(BUTTONS, delay_ms)
+            LEDS[led].off()
+            if button is None:
+                self.game2_timeout()
+                break
+            wait_for_release(BUTTONS[button])
+            if led != button:
+                self.game2_wrong()
+                break
+            time.sleep_ms(10)
+            delay_ms = delay_ms - 25
+
+    def game2_timeout(self):
+        for _ in range(5):
+            set_leds(LEDS, 0)
+            time.sleep_ms(100)
+            set_leds(LEDS, 1)
+            time.sleep_ms(100)
+        set_leds(LEDS, 0)
+        self.state = GameState.Start
+
+    def game2_wrong(self):
+        for _ in range(3):
+            LEDS[0].on();
+            LEDS[1].off();
+            LEDS[2].on();
+            LEDS[3].off();
+            time.sleep_ms(250)
+            LEDS[0].off();
+            LEDS[1].on();
+            LEDS[2].off();
+            LEDS[3].on();
+            time.sleep_ms(250)
+        set_leds(LEDS, 0)
+        self.state = GameState.Start
 
     def display_sequence(self, min_speed_ms: int = MIN_SPEED_MS):
         """
