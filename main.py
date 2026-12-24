@@ -164,7 +164,7 @@ class Game:
         time.sleep_ms(1000)
 
         if button == 0:
-            self.game2()
+            self.game2_run()
         else:
             self.start_game()
 
